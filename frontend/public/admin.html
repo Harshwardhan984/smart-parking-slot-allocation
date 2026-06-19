@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkIQ Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0e;
+  --surface: #0f1117;
+  --surface2: #161922;
+  --surface3: #1c2030;
+  --border: #1e2535;
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --danger: #ff4757;
+  --warn: #ffa502;
+  --success: #2ed573;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --radius: 10px;
+  --sidebar-w: 240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;z-index:500;
+}
+.login-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:2.5rem;width:360px;
+}
+.login-logo{
+  font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;text-align:center;margin-bottom:0.4rem;
+}
+.login-sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:2rem;}
+.login-card .form-group{margin-bottom:1rem;}
+.login-card label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:0.4rem;}
+.login-card input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:0.75rem 1rem;border-radius:8px;
+  font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;
+}
+.login-card input:focus{border-color:var(--accent);}
+.btn-login{
+  width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--accent),#8b5cf6);
+  color:#fff;border:none;border-radius:8px;font-size:0.95rem;font-weight:600;
+  cursor:pointer;margin-top:0.5rem;transition:all 0.2s;font-family:inherit;
+}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(108,99,255,0.35);}
+.login-error{
+  color:var(--danger);font-size:0.82rem;text-align:center;
+  margin-top:0.75rem;display:none;
+}
+
+/* ── LAYOUT ── */
+#app{display:flex;width:100%;height:100%;display:none;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;height:100%;overflow-y:auto;
+}
+.sidebar-logo{
+  padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.sidebar-section{padding:1rem 1rem 0.5rem;font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.nav-item{
+  display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1rem;
+  margin:0.1rem 0.5rem;border-radius:8px;cursor:pointer;
+  font-size:0.875rem;color:var(--muted);transition:all 0.15s;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(108,99,255,0.12);color:var(--accent);border-color:rgba(108,99,255,0.2);}
+.nav-item .icon{width:20px;text-align:center;font-size:1rem;}
+.sidebar-bottom{
+  margin-top:auto;padding:1rem;border-top:1px solid var(--border);
+}
+.user-chip{
+  display:flex;align-items:center;gap:0.75rem;padding:0.5rem;
+  border-radius:8px;background:var(--surface2);
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:0.82rem;font-weight:500;}
+.user-role{font-size:0.7rem;color:var(--muted);}
+.btn-logout{
+  margin-top:0.5rem;width:100%;padding:0.5rem;background:transparent;
+  border:1px solid var(--border);color:var(--muted);border-radius:6px;
+  font-size:0.8rem;cursor:pointer;font-family:inherit;transition:all 0.2s;
+}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;height:100%;overflow:hidden;}
+.topbar{
+  height:56px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;flex-shrink:0;background:var(--surface);
+}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-weight:600;}
+.topbar-actions{display:flex;gap:0.5rem;}
+.content{flex:1;overflow-y:auto;padding:1.5rem;}
+
+/* ── CARDS & PANELS ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.25rem;
+}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+
+/* STAT CARD */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.25rem;
+}
+.stat-card .num{
+  font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;
+}
+.stat-card .lbl{font-size:0.78rem;color:var(--muted);margin-top:0.2rem;}
+
+/* FORM ELEMENTS */
+.form-group{margin-bottom:0.85rem;}
+.form-group label{display:block;font-size:0.78rem;color:var(--muted);margin-bottom:0.35rem;font-weight:500;}
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:0.65rem 0.85rem;border-radius:8px;
+  font-size:0.875rem;font-family:inherit;outline:none;transition:border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{border-color:var(--accent);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;}
+
+.btn{
+  padding:0.6rem 1.25rem;border-radius:8px;font-size:0.875rem;
+  font-weight:600;cursor:pointer;border:none;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:0.4rem;font-family:inherit;
+}
+.btn-sm{padding:0.4rem 0.85rem;font-size:0.8rem;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(108,99,255,0.3);}
+.btn-success{background:rgba(0,212,170,0.15);color:var(--accent2);border:1px solid rgba(0,212,170,0.3);}
+.btn-success:hover{background:rgba(0,212,170,0.25);}
+.btn-danger{background:rgba(255,71,87,0.1);color:var(--danger);border:1px solid rgba(255,71,87,0.25);}
+.btn-danger:hover{background:rgba(255,71,87,0.2);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+th{text-align:left;padding:0.6rem 0.85rem;color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border);}
+td{padding:0.65rem 0.85rem;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* BADGE */
+.badge{
+  display:inline-flex;align-items:center;padding:0.2rem 0.65rem;
+  border-radius:50px;font-size:0.72rem;font-weight:600;
+}
+.badge-green{background:rgba(0,212,170,0.12);color:var(--accent2);border:1px solid rgba(0,212,170,0.25);}
+.badge-red{background:rgba(255,71,87,0.1);color:var(--danger);border:1px solid rgba(255,71,87,0.2);}
+.badge-yellow{background:rgba(255,165,2,0.1);color:var(--warn);border:1px solid rgba(255,165,2,0.2);}
+.badge-purple{background:rgba(108,99,255,0.1);color:var(--accent);border:1px solid rgba(108,99,255,0.2);}
+.badge-gray{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* ── MAP BUILDER ── */
+#map-builder{display:none}
+.map-toolbar{
+  display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;
+  background:var(--surface);border:1px solid var(--border);
+  padding:0.75rem 1rem;border-radius:var(--radius);margin-bottom:1rem;
+}
+.tool-btn{
+  padding:0.45rem 0.85rem;border-radius:7px;cursor:pointer;font-size:0.8rem;
+  border:1.5px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-family:inherit;transition:all 0.15s;
+  display:flex;align-items:center;gap:0.4rem;
+}
+.tool-btn:hover{color:var(--text);border-color:var(--muted);}
+.tool-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,0.1);}
+.tool-sep{width:1px;height:24px;background:var(--border);margin:0 0.25rem;}
+
+#grid-container{
+  overflow:auto;max-height:520px;
+  border:1px solid var(--border);border-radius:8px;
+  background:#090c10;padding:12px;
+}
+#build-grid{display:grid;gap:3px;width:fit-content;}
+.build-cell{
+  width:42px;height:42px;border-radius:5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.58rem;font-weight:600;transition:all 0.1s;
+  border:1.5px solid transparent;position:relative;
+  user-select:none;
+}
+.build-cell:hover{filter:brightness(1.3);transform:scale(1.05);}
+.bc-empty{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);}
+.bc-slot-std{background:rgba(0,212,170,0.15);border-color:rgba(0,212,170,0.4);color:var(--accent2);}
+.bc-slot-vip{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:#f59e0b;}
+.bc-slot-ev{background:rgba(108,99,255,0.15);border-color:rgba(108,99,255,0.4);color:var(--accent);}
+.bc-slot-hcp{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.4);color:#3b82f6;}
+.bc-slot-cmp{background:rgba(0,212,170,0.08);border-color:rgba(0,212,170,0.25);color:var(--accent2);}
+.bc-gate{background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.5);color:#22c55e;}
+.bc-lift{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#f59e0b;}
+.bc-wall{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:var(--muted);}
+.bc-pillar{background:rgba(255,255,255,0.1);border-radius:50%;border-color:rgba(255,255,255,0.2);}
+.bc-stairs{background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.3);color:#fbbf24;}
+.bc-walkway{background:rgba(100,116,139,0.1);border-color:rgba(100,116,139,0.2);}
+.bc-erase{background:transparent;border-color:rgba(255,255,255,0.04);}
+
+/* SECTION TABS */
+.page{display:none;animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
+  z-index:300;align-items:center;justify-content:center;
+}
+.modal-overlay.show{display:flex;animation:fadeIn 0.2s ease;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.75rem;min-width:380px;max-width:500px;width:90%;
+  animation:slideUp 0.25s ease;
+}
+.modal h3{font-family:'Space Grotesk',sans-serif;margin-bottom:0.3rem;}
+.modal .sub{color:var(--muted);font-size:0.85rem;margin-bottom:1.25rem;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:400;
+  background:var(--surface);border:1px solid var(--border);
+  padding:0.8rem 1.1rem;border-radius:8px;font-size:0.875rem;
+  animation:slideUp 0.25s ease;max-width:300px;
+}
+.toast.success{border-left:3px solid var(--success);}
+.toast.error{border-left:3px solid var(--danger);}
+.loading-spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,0.2);border-top-color:#fff;
+  border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-bar{
+  height:6px;background:var(--border);border-radius:50px;overflow:hidden;
+  margin-top:0.5rem;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:50px;transition:width 0.5s ease;
+}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;
+}
+.section-header h2{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;}
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+.empty-state{
+  text-align:center;padding:3rem 1rem;color:var(--muted);
+}
+.empty-state .icon{font-size:2.5rem;margin-bottom:0.75rem;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">ParkIQ</div>
+    <div class="login-sub">Admin Control Panel</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="admin" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    <div class="login-error" id="login-err">Invalid credentials. Try again.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">ParkIQ Admin</div>
+    <div class="sidebar-section">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span> Dashboard
+    </div>
+    <div class="sidebar-section">Parking Areas</div>
+    <div class="nav-item" onclick="showPage('areas')" id="nav-areas">
+      <span class="icon">🏢</span> Areas
+    </div>
+    <div class="nav-item" onclick="showPage('map-builder')" id="nav-map-builder">
+      <span class="icon">🗺️</span> Map Builder
+    </div>
+    <div class="nav-item" onclick="showPage('gates')" id="nav-gates">
+      <span class="icon">🚪</span> Gates & Lifts
+    </div>
+    <div class="nav-item" onclick="showPage('slots')" id="nav-slots">
+      <span class="icon">🅿️</span> Parking Slots
+    </div>
+    <div class="sidebar-section">Operations</div>
+    <div class="nav-item" onclick="showPage('bookings')" id="nav-bookings">
+      <span class="icon">📋</span> Bookings
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-name-chip">Admin</div>
+          <div class="user-role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">← Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions">
+        <select id="global-area-sel" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.75rem;border-radius:7px;font-family:inherit;font-size:0.82rem;outline:none;" onchange="onGlobalAreaChange()">
+          <option value="">All Areas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="grid-4" style="margin-bottom:1.25rem" id="dash-stats">
+          <div class="stat-card"><div class="num" style="color:var(--accent2)" id="ds-available">—</div><div class="lbl">Available</div></div>
+          <div class="stat-card"><div class="num" style="color:var(--danger)" id="ds-occupied">—</div><div class="lbl">Occupied</div></div>
+          <div class="stat-card"><div class="num" style="color:var(--accent)" id="ds-bookings">—</div><div class="lbl">Active Bookings</div></div>
+          <div class="stat-card"><div class="num" style="color:var(--warn)" id="ds-pct">—%</div><div class="lbl">Occupancy</div>
+            <div class="progress-bar"><div class="progress-fill" id="ds-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <h2>Active Bookings</h2>
+            <button class="btn btn-ghost btn-sm" onclick="loadActiveBookings()">↺ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table id="active-bookings-table">
+              <thead><tr><th>ID</th><th>Slot</th><th>Vehicle</th><th>Gate</th><th>Start</th><th>End</th><th>Action</th></tr></thead>
+              <tbody id="active-bookings-body"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Select an area to view bookings</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- AREAS -->
+      <div class="page" id="page-areas">
+        <div class="section-header">
+          <h2>Parking Areas</h2>
+          <button class="btn btn-primary btn-sm" onclick="openAreaModal()">+ New Area</button>
+        </div>
+        <div id="areas-list" class="grid-2">
+          <div class="empty-state card"><div class="icon">🏢</div><div>No parking areas yet</div></div>
+        </div>
+      </div>
+
+      <!-- MAP BUILDER -->
+      <div class="page" id="page-map-builder">
+        <div class="section-header">
+          <h2>Map Builder</h2>
+          <div style="display:flex;gap:0.5rem;align-items:center">
+            <select id="mb-area-sel" onchange="loadBuilderMap()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0.45rem 0.75rem;border-radius:7px;font-family:inherit;font-size:0.82rem;outline:none;">
+              <option value="">Choose area…</option>
+            </select>
+            <select id="mb-floor-sel" onchange="renderBuilderGrid()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0.45rem 0.75rem;border-radius:7px;font-family:inherit;font-size:0.82rem;outline:none;">
+              <option value="0">Floor 0</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-toolbar">
+          <div style="font-size:0.75rem;color:var(--muted);margin-right:0.5rem">TOOL:</div>
+          <button class="tool-btn active" onclick="setTool('STANDARD')" id="tool-STANDARD">🟩 Standard Slot</button>
+          <button class="tool-btn" onclick="setTool('COMPACT')" id="tool-COMPACT">🟦 Compact</button>
+          <button class="tool-btn" onclick="setTool('VIP')" id="tool-VIP">⭐ VIP</button>
+          <button class="tool-btn" onclick="setTool('EV')" id="tool-EV">⚡ EV</button>
+          <button class="tool-btn" onclick="setTool('HANDICAP')" id="tool-HANDICAP">♿ Accessible</button>
+          <div class="tool-sep"></div>
+          <button class="tool-btn" onclick="setTool('GATE')" id="tool-GATE">🚪 Gate</button>
+          <button class="tool-btn" onclick="setTool('LIFT')" id="tool-LIFT">🛗 Lift</button>
+          <div class="tool-sep"></div>
+          <button class="tool-btn" onclick="setTool('WALL')" id="tool-WALL">🧱 Wall</button>
+          <button class="tool-btn" onclick="setTool('PILLAR')" id="tool-PILLAR">⬤ Pillar</button>
+          <button class="tool-btn" onclick="setTool('STAIRS')" id="tool-STAIRS">⇕ Stairs</button>
+          <button class="tool-btn" onclick="setTool('WALKWAY')" id="tool-WALKWAY">— Walkway</button>
+          <div class="tool-sep"></div>
+          <button class="tool-btn" onclick="setTool('ERASE')" id="tool-ERASE">🗑 Erase</button>
+          <div style="margin-left:auto;display:flex;gap:0.5rem">
+            <button class="btn btn-success btn-sm" onclick="saveBuilderMap()">💾 Save Map</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearBuilderMap()">✕ Clear</button>
+          </div>
+        </div>
+
+        <div id="grid-container">
+          <div id="build-grid"></div>
+        </div>
+        <div style="margin-top:0.75rem;font-size:0.78rem;color:var(--muted)">
+          💡 Click cells to paint. Hold and drag for bulk paint. Right-click to erase.
+        </div>
+      </div>
+
+      <!-- GATES & LIFTS -->
+      <div class="page" id="page-gates">
+        <div class="grid-2" style="gap:1.25rem">
+          <div>
+            <div class="section-header">
+              <h2>Gates</h2>
+              <button class="btn btn-primary btn-sm" onclick="openGateModal()">+ Add Gate</button>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Type</th><th>Position</th><th>Floor</th><th></th></tr></thead>
+                  <tbody id="gates-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-header">
+              <h2>Lifts</h2>
+              <button class="btn btn-primary btn-sm" onclick="openLiftModal()">+ Add Lift</button>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Position</th><th>Serves Floors</th><th></th></tr></thead>
+                  <tbody id="lifts-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLOTS -->
+      <div class="page" id="page-slots">
+        <div class="section-header">
+          <h2>Parking Slots</h2>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn btn-ghost btn-sm" onclick="openBulkSlotModal()">⚡ Bulk Add</button>
+            <button class="btn btn-primary btn-sm" onclick="openSlotModal()">+ Add Slot</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Slot #</th><th>Type</th><th>Floor</th><th>Grid (R,C)</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="slots-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKINGS -->
+      <div class="page" id="page-bookings">
+        <div class="section-header">
+          <h2>All Bookings</h2>
+          <button class="btn btn-ghost btn-sm" onclick="loadAllBookings()">↺ Refresh</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Slot</th><th>Vehicle</th><th>Gate</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let token = sessionStorage.getItem('sp_token');
+let adminName = sessionStorage.getItem('sp_name') || 'Admin';
+let currentAreaId = null;
+let builderData = null;
+let activeTool = 'STANDARD';
+let isPainting = false;
+let slotCounter = {};
+
+// ── AUTH ──
+async function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display = 'none';
+
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p})
+    });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    token = d.token; adminName = d.fullName || d.username;
+    sessionStorage.setItem('sp_token', token);
+    sessionStorage.setItem('sp_name', adminName);
+    initApp();
+  } catch(e) {
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  sessionStorage.clear(); token = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function auth() {
+  return {'Authorization': `Bearer ${token}`, 'Content-Type':'application/json'};
+}
+
+async function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-name-chip').textContent = adminName;
+  document.getElementById('user-avatar').textContent = adminName[0].toUpperCase();
+  await loadGlobalAreas();
+}
+
+// ── NAV ──
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(`page-${p}`).classList.add('active');
+  document.getElementById(`nav-${p}`)?.classList.add('active');
+  const titles = {dashboard:'Dashboard',areas:'Parking Areas','map-builder':'Map Builder',gates:'Gates & Lifts',slots:'Parking Slots',bookings:'Bookings'};
+  document.getElementById('page-title').textContent = titles[p] || p;
+
+  if (p === 'dashboard') loadDashboard();
+  if (p === 'areas') loadAreas();
+  if (p === 'map-builder') initBuilderPage();
+  if (p === 'gates') loadGatesAndLifts();
+  if (p === 'slots') loadSlots();
+  if (p === 'bookings') loadAllBookings();
+}
+
+// ── GLOBAL AREA SELECTOR ──
+async function loadGlobalAreas() {
+  const r = await fetch(`${API}/admin/areas`, {headers:auth()});
+  const areas = await r.json();
+  const sel = document.getElementById('global-area-sel');
+  const mbSel = document.getElementById('mb-area-sel');
+  sel.innerHTML = '<option value="">All Areas</option>';
+  mbSel.innerHTML = '<option value="">Choose area…</option>';
+  areas.forEach(a => {
+    sel.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+    mbSel.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+  });
+  if (areas.length > 0) {
+    sel.value = areas[0].id;
+    currentAreaId = areas[0].id;
+    onGlobalAreaChange();
+  }
+}
+
+function onGlobalAreaChange() {
+  currentAreaId = document.getElementById('global-area-sel').value || null;
+  loadDashboard();
+}
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  if (!currentAreaId) return;
+  try {
+    const r = await fetch(`${API}/admin/areas/${currentAreaId}/stats`, {headers:auth()});
+    const s = await r.json();
+    document.getElementById('ds-available').textContent = s.available;
+    document.getElementById('ds-occupied').textContent = s.occupied;
+    document.getElementById('ds-bookings').textContent = s.activeBookings;
+    document.getElementById('ds-pct').textContent = s.occupancyPercent + '%';
+    document.getElementById('ds-bar').style.width = s.occupancyPercent + '%';
+    loadActiveBookings();
+  } catch(e){}
+}
+
+async function loadActiveBookings() {
+  if (!currentAreaId) return;
+  const r = await fetch(`${API}/admin/areas/${currentAreaId}/bookings/active`, {headers:auth()});
+  const bookings = await r.json();
+  const tbody = document.getElementById('active-bookings-body');
+  if (!bookings.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">No active bookings</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bookings.map(b => `
+    <tr>
+      <td>#${b.id}</td>
+      <td><strong>${b.slotNumber||'—'}</strong></td>
+      <td>${b.vehicleNumber||'—'}</td>
+      <td>${b.entryGateName||'—'}</td>
+      <td>${fmtDT(b.startTime)}</td>
+      <td>${fmtDT(b.endTime)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button></td>
+    </tr>`).join('');
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Cancel this booking?')) return;
+  await fetch(`${API}/admin/bookings/${id}/cancel`, {method:'PATCH',headers:auth()});
+  loadActiveBookings(); loadDashboard();
+  toast('Booking cancelled','success');
+}
+
+// ── AREAS ──
+async function loadAreas() {
+  const r = await fetch(`${API}/admin/areas`, {headers:auth()});
+  const areas = await r.json();
+  const container = document.getElementById('areas-list');
+  if (!areas.length) {
+    container.innerHTML = '<div class="empty-state card"><div class="icon">🏢</div><div>No parking areas yet. Create one to get started.</div></div>';
+    return;
+  }
+  container.innerHTML = areas.map(a => `
+    <div class="card" style="display:flex;flex-direction:column;gap:0.75rem">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1rem">${a.name}</div>
+          <div style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">${a.description||'No description'}</div>
+        </div>
+        <div style="display:flex;gap:0.4rem">
+          <button class="btn btn-ghost btn-sm" onclick="editAreaModal(${a.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteArea(${a.id})">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;font-size:0.8rem;color:var(--muted)">
+        <span>📐 ${a.gridRows}×${a.gridCols}</span>
+        <span>🏗 ${a.totalFloors} floor${a.totalFloors>1?'s':''}</span>
+      </div>
+    </div>`).join('');
+}
+
+function openAreaModal(area = null) {
+  showModal(`
+    <h3>${area ? 'Edit Area' : 'New Parking Area'}</h3>
+    <div class="sub">Define the name, size and floors of your parking area.</div>
+    <div class="form-group"><label>Name</label><input id="ma-name" value="${area?.name||''}" placeholder="e.g. Central Mall Parking"></div>
+    <div class="form-group"><label>Description</label><input id="ma-desc" value="${area?.description||''}" placeholder="Optional description"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Grid Rows</label><input type="number" id="ma-rows" value="${area?.gridRows||10}" min="3" max="40"></div>
+      <div class="form-group"><label>Grid Cols</label><input type="number" id="ma-cols" value="${area?.gridCols||15}" min="3" max="60"></div>
+    </div>
+    <div class="form-group"><label>Total Floors</label><input type="number" id="ma-floors" value="${area?.totalFloors||1}" min="1" max="10"></div>
+    <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+      <button class="btn btn-primary" onclick="${area ? `updateArea(${area.id})` : 'createArea()'}">
+        ${area ? 'Update' : 'Create Area'}
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+async function editAreaModal(id) {
+  const r = await fetch(`${API}/admin/areas/${id}`, {headers:auth()});
+  const a = await r.json();
+  openAreaModal(a);
+}
+
+async function createArea() {
+  const body = {
+    name: document.getElementById('ma-name').value,
+    description: document.getElementById('ma-desc').value,
+    gridRows: parseInt(document.getElementById('ma-rows').value),
+    gridCols: parseInt(document.getElementById('ma-cols').value),
+    totalFloors: parseInt(document.getElementById('ma-floors').value)
+  };
+  await fetch(`${API}/admin/areas`, {method:'POST', headers:auth(), body:JSON.stringify(body)});
+  closeModal(); loadAreas(); loadGlobalAreas();
+  toast('Area created!','success');
+}
+
+async function updateArea(id) {
+  const body = {
+    name: document.getElementById('ma-name').value,
+    description: document.getElementById('ma-desc').value,
+    gridRows: parseInt(document.getElementById('ma-rows').value),
+    gridCols: parseInt(document.getElementById('ma-cols').value),
+    totalFloors: parseInt(document.getElementById('ma-floors').value)
+  };
+  await fetch(`${API}/admin/areas/${id}`, {method:'PUT', headers:auth(), body:JSON.stringify(body)});
+  closeModal(); loadAreas(); loadGlobalAreas();
+  toast('Area updated','success');
+}
+
+async function deleteArea(id) {
+  if (!confirm('Delete this parking area and all its data?')) return;
+  await fetch(`${API}/admin/areas/${id}`, {method:'DELETE', headers:auth()});
+  loadAreas(); loadGlobalAreas();
+  toast('Area deleted','success');
+}
+
+// ── MAP BUILDER ──
+let gridState = {}; // key "r,c" -> {type, label}
+let builderArea = null;
+
+async function initBuilderPage() {
+  const sel = document.getElementById('mb-area-sel');
+  if (!sel.value && currentAreaId) sel.value = currentAreaId;
+}
+
+async function loadBuilderMap() {
+  const id = document.getElementById('mb-area-sel').value;
+  if (!id) return;
+  const r = await fetch(`${API}/admin/areas/${id}`, {headers:auth()});
+  builderArea = await r.json();
+
+  // Populate floor selector
+  const fSel = document.getElementById('mb-floor-sel');
+  fSel.innerHTML = '';
+  for (let f=0;f<(builderArea.totalFloors||1);f++) {
+    fSel.innerHTML += `<option value="${f}">${f===0?'Ground (G)':`Floor ${f}`}</option>`;
+  }
+
+  gridState = {};
+  // Load existing items into gridState
+  const floor = parseInt(fSel.value||0);
+  populateGridState(floor);
+  renderBuilderGrid();
+}
+
+function populateGridState(floor) {
+  gridState = {};
+  if (!builderArea) return;
+  (builderArea.slots||[]).filter(s=>s.floor===floor).forEach(s => {
+    gridState[`${s.gridRow},${s.gridCol}`] = {type:`SLOT_${s.slotType}`, label:s.slotNumber, id:s.id, objType:'slot'};
+  });
+  (builderArea.gates||[]).filter(g=>g.floor===floor).forEach(g => {
+    gridState[`${g.gridRow},${g.gridCol}`] = {type:'GATE', label:g.name, id:g.id, gateType:g.gateType, objType:'gate'};
+  });
+  (builderArea.lifts||[]).forEach(l => {
+    const floors = l.servesFloors.split(',').map(Number);
+    if (floors.includes(floor))
+      gridState[`${l.gridRow},${l.gridCol}`] = {type:'LIFT', label:l.name, id:l.id, objType:'lift'};
+  });
+  (builderArea.obstacles||[]).filter(o=>o.floor===floor).forEach(o => {
+    gridState[`${o.gridRow},${o.gridCol}`] = {type:o.obstacleType, label:o.label||'', id:o.id, objType:'obstacle'};
+  });
+}
+
+function renderBuilderGrid() {
+  if (!builderArea) return;
+  const floor = parseInt(document.getElementById('mb-floor-sel').value||0);
+  populateGridState(floor);
+
+  const grid = document.getElementById('build-grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${builderArea.gridCols},42px)`;
+  grid.style.gridTemplateRows = `repeat(${builderArea.gridRows},42px)`;
+
+  for (let r=0;r<builderArea.gridRows;r++) {
+    for (let c=0;c<builderArea.gridCols;c++) {
+      const key = `${r},${c}`;
+      const cell = document.createElement('div');
+      cell.className = 'build-cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+      paintCell(cell, gridState[key]);
+
+      cell.addEventListener('mousedown', e => { isPainting=true; handleCellClick(r,c,e); });
+      cell.addEventListener('mouseover', e => { if(isPainting) handleCellClick(r,c,e); });
+      cell.addEventListener('contextmenu', e => { e.preventDefault(); eraseCell(r,c); });
+      grid.appendChild(cell);
+    }
+  }
+  document.addEventListener('mouseup', () => isPainting=false, {once:true});
+}
+
+function paintCell(cell, state) {
+  cell.className = 'build-cell';
+  cell.innerHTML = '';
+  if (!state) { cell.classList.add('bc-empty'); return; }
+
+  const t = state.type;
+  const classMap = {
+    'SLOT_STANDARD':'bc-slot-std','SLOT_COMPACT':'bc-slot-cmp','SLOT_VIP':'bc-slot-vip',
+    'SLOT_EV':'bc-slot-ev','SLOT_HANDICAP':'bc-slot-hcp',
+    'GATE':'bc-gate','LIFT':'bc-lift',
+    'WALL':'bc-wall','PILLAR':'bc-pillar','STAIRS':'bc-stairs','WALKWAY':'bc-walkway'
+  };
+  cell.classList.add(classMap[t]||'bc-wall');
+
+  const icons = {GATE:'🚪',LIFT:'🛗',WALL:'',PILLAR:'●',STAIRS:'⇕',WALKWAY:''};
+  const slots = {'SLOT_STANDARD':'S','SLOT_COMPACT':'C','SLOT_VIP':'V','SLOT_EV':'⚡','SLOT_HANDICAP':'♿'};
+  if (slots[t]) cell.textContent = state.label || slots[t];
+  else if (icons[t] !== undefined) cell.textContent = icons[t];
+  cell.title = `${t}${state.label?' | '+state.label:''}`;
+}
+
+function handleCellClick(r, c, e) {
+  const key = `${r},${c}`;
+  if (activeTool === 'ERASE') { eraseCell(r,c); return; }
+
+  if (['GATE','LIFT'].includes(activeTool)) {
+    promptLabel(r, c, activeTool);
+    return;
+  }
+
+  if (['WALL','PILLAR','STAIRS','WALKWAY'].includes(activeTool)) {
+    gridState[key] = {type:activeTool, label:''};
+    repaintCell(r,c);
+    return;
+  }
+
+  // It's a slot type
+  if (!slotCounter[activeTool]) slotCounter[activeTool] = 1;
+  const prefix = {STANDARD:'S',COMPACT:'C',VIP:'V',EV:'E',HANDICAP:'H'}[activeTool];
+  const label = `${prefix}${String(slotCounter[activeTool]++).padStart(2,'0')}`;
+  gridState[key] = {type:`SLOT_${activeTool}`, label};
+  repaintCell(r,c);
+}
+
+function eraseCell(r, c) {
+  delete gridState[`${r},${c}`];
+  repaintCell(r,c);
+}
+
+function repaintCell(r, c) {
+  const cell = document.querySelector(`.build-cell[data-r="${r}"][data-c="${c}"]`);
+  if (cell) paintCell(cell, gridState[`${r},${c}`]);
+}
+
+function promptLabel(r, c, type) {
+  const key = `${r},${c}`;
+  showModal(`
+    <h3>Add ${type}</h3>
+    <div class="sub">Position: Row ${r}, Col ${c}</div>
+    <div class="form-group"><label>Name / Label</label>
+      <input id="pm-label" placeholder="${type==='GATE'?'Gate A':'Lift 1'}">
+    </div>
+    ${type==='GATE'?`
+    <div class="form-group"><label>Gate Type</label>
+      <select id="pm-gate-type">
+        <option value="ENTRY">Entry Only</option>
+        <option value="EXIT">Exit Only</option>
+        <option value="BOTH" selected>Entry & Exit</option>
+      </select>
+    </div>`:''}
+    ${type==='LIFT'?`
+    <div class="form-group"><label>Serves Floors (comma-separated)</label>
+      <input id="pm-floors" placeholder="0,1,2">
+    </div>`:''}
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-primary" onclick="confirmLabel('${key}','${type}')">Add</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+function confirmLabel(key, type) {
+  const label = document.getElementById('pm-label').value || type;
+  const extra = {};
+  if (type==='GATE') extra.gateType = document.getElementById('pm-gate-type').value;
+  if (type==='LIFT') extra.servesFloors = document.getElementById('pm-floors').value || '0';
+  gridState[key] = {type, label, ...extra};
+  const [r,c] = key.split(',').map(Number);
+  repaintCell(r,c);
+  closeModal();
+}
+
+function setTool(t) {
+  activeTool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tool-${t}`)?.classList.add('active');
+}
+
+function clearBuilderMap() {
+  if (!confirm('Clear the entire map?')) return;
+  gridState = {};
+  slotCounter = {};
+  renderBuilderGrid();
+}
+
+async function saveBuilderMap() {
+  const id = document.getElementById('mb-area-sel').value;
+  const floor = parseInt(document.getElementById('mb-floor-sel').value||0);
+  if (!id) return toast('Select an area first','error');
+
+  const slots=[], gates=[], lifts=[], obstacles=[];
+  const sTypeMap = {'SLOT_STANDARD':'STANDARD','SLOT_COMPACT':'COMPACT','SLOT_VIP':'VIP','SLOT_EV':'EV','SLOT_HANDICAP':'HANDICAP'};
+
+  for (const [key, state] of Object.entries(gridState)) {
+    const [r,c] = key.split(',').map(Number);
+    const t = state.type;
+    if (sTypeMap[t]) {
+      slots.push({slotNumber:state.label, floor, gridRow:r, gridCol:c, slotType:sTypeMap[t]});
+    } else if (t==='GATE') {
+      gates.push({name:state.label, gateType:state.gateType||'BOTH', floor, gridRow:r, gridCol:c});
+    } else if (t==='LIFT') {
+      lifts.push({name:state.label, servesFloors:state.servesFloors||'0', gridRow:r, gridCol:c});
+    } else {
+      obstacles.push({obstacleType:t, label:state.label, floor, gridRow:r, gridCol:c});
+    }
+  }
+
+  try {
+    // Clear obstacles for this floor and re-save
+    await fetch(`${API}/admin/areas/${id}/obstacles`, {method:'DELETE', headers:auth()});
+
+    if (slots.length)
+      await fetch(`${API}/admin/areas/${id}/slots/bulk`, {method:'POST', headers:auth(), body:JSON.stringify(slots)});
+    for (const g of gates)
+      await fetch(`${API}/admin/areas/${id}/gates`, {method:'POST', headers:auth(), body:JSON.stringify(g)});
+    for (const l of lifts)
+      await fetch(`${API}/admin/areas/${id}/lifts`, {method:'POST', headers:auth(), body:JSON.stringify(l)});
+    for (const o of obstacles)
+      await fetch(`${API}/admin/areas/${id}/obstacles`, {method:'POST', headers:auth(), body:JSON.stringify(o)});
+
+    toast(`Map saved! ${slots.length} slots, ${gates.length} gates, ${lifts.length} lifts.`, 'success');
+    await loadBuilderMap();
+  } catch(e) {
+    toast('Save failed: ' + e.message, 'error');
+  }
+}
+
+// ── GATES & LIFTS ──
+async function loadGatesAndLifts() {
+  if (!currentAreaId) return;
+  const r = await fetch(`${API}/admin/areas/${currentAreaId}`, {headers:auth()});
+  const area = await r.json();
+
+  document.getElementById('gates-tbody').innerHTML = (area.gates||[]).map(g => `
+    <tr>
+      <td><strong>${g.name}</strong></td>
+      <td><span class="badge ${g.gateType==='ENTRY'?'badge-green':g.gateType==='EXIT'?'badge-red':'badge-purple'}">${g.gateType}</span></td>
+      <td>(${g.gridRow}, ${g.gridCol})</td>
+      <td>${g.floor}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteGate(${g.id})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1rem">No gates</td></tr>';
+
+  document.getElementById('lifts-tbody').innerHTML = (area.lifts||[]).map(l => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td>(${l.gridRow}, ${l.gridCol})</td>
+      <td>${l.servesFloors}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteLift(${l.id})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">No lifts</td></tr>';
+}
+
+function openGateModal() {
+  showModal(`
+    <h3>Add Gate</h3>
+    <div class="sub">Specify the gate location and type on the map grid.</div>
+    <div class="form-group"><label>Gate Name</label><input id="gg-name" placeholder="Gate A"></div>
+    <div class="form-group"><label>Type</label>
+      <select id="gg-type">
+        <option value="ENTRY">Entry</option><option value="EXIT">Exit</option><option value="BOTH">Both</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Grid Row</label><input type="number" id="gg-row" value="0" min="0"></div>
+      <div class="form-group"><label>Grid Col</label><input type="number" id="gg-col" value="0" min="0"></div>
+    </div>
+    <div class="form-group"><label>Floor</label><input type="number" id="gg-floor" value="0" min="0"></div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-primary" onclick="addGate()">Add Gate</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+async function addGate() {
+  const body = {name:document.getElementById('gg-name').value, gateType:document.getElementById('gg-type').value,
+    gridRow:+document.getElementById('gg-row').value, gridCol:+document.getElementById('gg-col').value,
+    floor:+document.getElementById('gg-floor').value};
+  await fetch(`${API}/admin/areas/${currentAreaId}/gates`, {method:'POST',headers:auth(),body:JSON.stringify(body)});
+  closeModal(); loadGatesAndLifts(); toast('Gate added','success');
+}
+
+async function deleteGate(id) {
+  if (!confirm('Delete this gate?')) return;
+  await fetch(`${API}/admin/gates/${id}`, {method:'DELETE',headers:auth()});
+  loadGatesAndLifts(); toast('Gate deleted','success');
+}
+
+function openLiftModal() {
+  showModal(`
+    <h3>Add Lift</h3>
+    <div class="sub">Lifts connect multiple floors in the parking area.</div>
+    <div class="form-group"><label>Lift Name</label><input id="ll-name" placeholder="Lift 1"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Grid Row</label><input type="number" id="ll-row" value="0" min="0"></div>
+      <div class="form-group"><label>Grid Col</label><input type="number" id="ll-col" value="0" min="0"></div>
+    </div>
+    <div class="form-group"><label>Serves Floors (comma-separated)</label>
+      <input id="ll-floors" placeholder="0,1,2"></div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-primary" onclick="addLift()">Add Lift</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+async function addLift() {
+  const body = {name:document.getElementById('ll-name').value,
+    gridRow:+document.getElementById('ll-row').value, gridCol:+document.getElementById('ll-col').value,
+    servesFloors:document.getElementById('ll-floors').value||'0'};
+  await fetch(`${API}/admin/areas/${currentAreaId}/lifts`, {method:'POST',headers:auth(),body:JSON.stringify(body)});
+  closeModal(); loadGatesAndLifts(); toast('Lift added','success');
+}
+
+async function deleteLift(id) {
+  if (!confirm('Delete this lift?')) return;
+  await fetch(`${API}/admin/lifts/${id}`, {method:'DELETE',headers:auth()});
+  loadGatesAndLifts(); toast('Lift deleted','success');
+}
+
+// ── SLOTS ──
+async function loadSlots() {
+  if (!currentAreaId) return;
+  const r = await fetch(`${API}/admin/areas/${currentAreaId}`, {headers:auth()});
+  const area = await r.json();
+  const tbody = document.getElementById('slots-tbody');
+  const slots = area.slots || [];
+  if (!slots.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">No slots yet. Use Map Builder to add them.</td></tr>';
+    return;
+  }
+  const statusBadge = s => ({'AVAILABLE':'badge-green','OCCUPIED':'badge-red','RESERVED':'badge-yellow','MAINTENANCE':'badge-gray'})[s]||'badge-gray';
+  tbody.innerHTML = slots.map(s => `
+    <tr>
+      <td><strong>${s.slotNumber}</strong></td>
+      <td><span class="badge badge-purple">${s.slotType}</span></td>
+      <td>${s.floor}</td>
+      <td>(${s.gridRow}, ${s.gridCol})</td>
+      <td><span class="badge ${statusBadge(s.status)}">${s.status}</span></td>
+      <td>
+        <select onchange="updateSlotStatus(${s.id},this.value)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.5rem;border-radius:5px;font-size:0.75rem">
+          <option ${s.status==='AVAILABLE'?'selected':''}>AVAILABLE</option>
+          <option ${s.status==='OCCUPIED'?'selected':''}>OCCUPIED</option>
+          <option ${s.status==='MAINTENANCE'?'selected':''}>MAINTENANCE</option>
+        </select>
+        <button class="btn btn-danger btn-sm" onclick="deleteSlot(${s.id})" style="margin-left:0.25rem">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+function openSlotModal() {
+  showModal(`
+    <h3>Add Single Slot</h3>
+    <div class="form-group"><label>Slot Number</label><input id="sl-num" placeholder="A01"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Type</label>
+        <select id="sl-type">
+          <option>STANDARD</option><option>COMPACT</option><option>VIP</option><option>EV</option><option>HANDICAP</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Floor</label><input type="number" id="sl-floor" value="0" min="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Grid Row</label><input type="number" id="sl-row" value="0" min="0"></div>
+      <div class="form-group"><label>Grid Col</label><input type="number" id="sl-col" value="0" min="0"></div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-primary" onclick="addSlot()">Add Slot</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+function openBulkSlotModal() {
+  showModal(`
+    <h3>Bulk Add Slots</h3>
+    <div class="sub">Auto-generate a grid of parking slots.</div>
+    <div class="form-row">
+      <div class="form-group"><label>Prefix</label><input id="bs-prefix" value="A" maxlength="3" placeholder="A"></div>
+      <div class="form-group"><label>Slot Type</label>
+        <select id="bs-type"><option>STANDARD</option><option>COMPACT</option><option>VIP</option><option>EV</option><option>HANDICAP</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Start Row</label><input type="number" id="bs-sr" value="1" min="0"></div>
+      <div class="form-group"><label>Start Col</label><input type="number" id="bs-sc" value="1" min="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Rows Count</label><input type="number" id="bs-rc" value="2" min="1" max="20"></div>
+      <div class="form-group"><label>Cols Count</label><input type="number" id="bs-cc" value="5" min="1" max="30"></div>
+    </div>
+    <div class="form-group"><label>Floor</label><input type="number" id="bs-floor" value="0" min="0"></div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn-primary" onclick="addBulkSlots()">Generate Slots</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+
+async function addSlot() {
+  const body = {slotNumber:document.getElementById('sl-num').value, slotType:document.getElementById('sl-type').value,
+    floor:+document.getElementById('sl-floor').value, gridRow:+document.getElementById('sl-row').value,
+    gridCol:+document.getElementById('sl-col').value};
+  await fetch(`${API}/admin/areas/${currentAreaId}/slots`, {method:'POST',headers:auth(),body:JSON.stringify(body)});
+  closeModal(); loadSlots(); toast('Slot added','success');
+}
+
+async function addBulkSlots() {
+  const prefix = document.getElementById('bs-prefix').value || 'S';
+  const type = document.getElementById('bs-type').value;
+  const sr = +document.getElementById('bs-sr').value;
+  const sc = +document.getElementById('bs-sc').value;
+  const rc = +document.getElementById('bs-rc').value;
+  const cc = +document.getElementById('bs-cc').value;
+  const floor = +document.getElementById('bs-floor').value;
+  const slots = [];
+  let n = 1;
+  for (let r=sr;r<sr+rc;r++)
+    for (let c=sc;c<sc+cc;c++)
+      slots.push({slotNumber:`${prefix}${String(n++).padStart(2,'0')}`, slotType:type, floor, gridRow:r, gridCol:c});
+
+  await fetch(`${API}/admin/areas/${currentAreaId}/slots/bulk`, {method:'POST',headers:auth(),body:JSON.stringify(slots)});
+  closeModal(); loadSlots(); toast(`${slots.length} slots added!`,'success');
+}
+
+async function updateSlotStatus(id, status) {
+  await fetch(`${API}/admin/slots/${id}/status`, {method:'PATCH', headers:auth(), body:JSON.stringify({status})});
+  toast('Status updated','success');
+}
+
+async function deleteSlot(id) {
+  if (!confirm('Delete this slot?')) return;
+  await fetch(`${API}/admin/slots/${id}`, {method:'DELETE',headers:auth()});
+  loadSlots(); toast('Slot deleted','success');
+}
+
+// ── BOOKINGS ──
+async function loadAllBookings() {
+  if (!currentAreaId) return;
+  const r = await fetch(`${API}/admin/areas/${currentAreaId}/bookings`, {headers:auth()});
+  const bookings = await r.json();
+  const statusBadge = s => ({'ACTIVE':'badge-green','COMPLETED':'badge-gray','CANCELLED':'badge-red'})[s]||'badge-gray';
+  const tbody = document.getElementById('bookings-tbody');
+  if (!bookings.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem">No bookings yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bookings.map(b => `
+    <tr>
+      <td>#${b.id}</td>
+      <td>${b.slotNumber||'—'}</td>
+      <td>${b.vehicleNumber||'—'}</td>
+      <td>${b.entryGateName||'—'}</td>
+      <td>${fmtDT(b.startTime)}</td>
+      <td>${fmtDT(b.endTime)}</td>
+      <td>${b.durationMinutes}m</td>
+      <td><span class="badge ${statusBadge(b.status)}">${b.status}</span></td>
+      <td>${b.status==='ACTIVE'?`<button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>`:'—'}</td>
+    </tr>`).join('');
+}
+
+// ── MODAL HELPERS ──
+function showModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+// ── TOAST ──
+function toast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ── UTILS ──
+function fmtDT(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'});
+}
+
+// Boot: check if already logged in
+if (token) initApp();
+</script>
+</body>
+</html>

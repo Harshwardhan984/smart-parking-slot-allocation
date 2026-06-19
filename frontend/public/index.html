@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkIQ — Smart Parking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --danger: #ff4757;
+    --warn: #ffa502;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --path-color: #ff4757;
+    --slot-available: #00d4aa;
+    --slot-occupied: #2a2e3a;
+    --slot-vip: #f59e0b;
+    --slot-ev: #6c63ff;
+    --slot-handicap: #3b82f6;
+    --gate-color: #22c55e;
+    --lift-color: #f59e0b;
+    --radius: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    background: rgba(10,11,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo span { font-weight: 300; }
+  .nav-links { display: flex; gap: 0.5rem; align-items: center; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    padding: 0.4rem 0.9rem; border-radius: 8px; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface2); }
+  .btn-admin {
+    background: var(--accent) !important; color: #fff !important;
+    font-weight: 500;
+  }
+  .btn-admin:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(108,99,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(0,212,170,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.3);
+    padding: 0.4rem 1rem; border-radius: 50px;
+    font-size: 0.8rem; color: var(--accent); margin-bottom: 2rem;
+    animation: fadeDown 0.6s ease;
+  }
+  .hero-badge::before { content: '●'; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 700; line-height: 1.1;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem; color: var(--muted); max-width: 520px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+  .btn {
+    padding: 0.85rem 2rem; border-radius: 10px; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 24px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,0.45); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--accent); }
+
+  /* ── LIVE STATS BAR ── */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    padding: 1.5rem 2rem; margin-bottom: 2rem;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+  .stat-item {
+    text-align: center; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 2rem; min-width: 140px;
+  }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700;
+  }
+  .stat-num.green { color: var(--accent2); }
+  .stat-num.purple { color: var(--accent); }
+  .stat-num.red { color: var(--danger); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── BOOKING PANEL ── */
+  #booking-section {
+    max-width: 1200px; margin: 0 auto; padding: 2rem;
+    scroll-margin-top: 80px;
+  }
+  .panel-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .panel-sub { color: var(--muted); margin-bottom: 2rem; font-size: 0.95rem; }
+
+  .booking-grid {
+    display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .booking-grid { grid-template-columns: 1fr; } }
+
+  /* form card */
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    position: sticky; top: 80px;
+  }
+  .form-card h3 {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 1rem; margin-bottom: 1.25rem;
+    color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem;
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block; font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 0.4rem; font-weight: 500;
+  }
+  .form-group select,
+  .form-group input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 0.7rem 0.9rem; border-radius: 8px;
+    font-size: 0.9rem; font-family: inherit; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group select:focus,
+  .form-group input:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .btn-find {
+    width: 100%; margin-top: 0.5rem;
+    background: linear-gradient(135deg, var(--accent2), #00b894);
+    color: #0a0b0f; font-weight: 700; padding: 1rem;
+    border: none; border-radius: 10px; font-size: 1rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-find:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,212,170,0.3); }
+  .btn-find:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── MAP CANVAS AREA ── */
+  .map-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    overflow: hidden;
+  }
+  .map-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .map-header h3 {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+  }
+  .map-controls { display: flex; gap: 0.5rem; align-items: center; }
+  .floor-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); padding: 0.3rem 0.8rem; border-radius: 6px;
+    cursor: pointer; font-size: 0.82rem; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .floor-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .legend {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1rem; font-size: 0.75rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+  }
+
+  /* ── THE MAP GRID ── */
+  #map-container {
+    overflow: auto; max-height: 520px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: #0d0f14;
+    position: relative;
+  }
+  #parking-map {
+    display: grid;
+    gap: 3px; padding: 12px;
+    width: fit-content;
+  }
+  .map-cell {
+    width: 40px; height: 40px;
+    border-radius: 5px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.58rem; font-weight: 600;
+    transition: all 0.2s;
+    cursor: default;
+    user-select: none;
+  }
+  .cell-empty { background: transparent; }
+  .cell-road { background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.06); }
+  .cell-slot {
+    cursor: default;
+    border: 1.5px solid rgba(255,255,255,0.08);
+  }
+  .cell-slot.available {
+    background: rgba(0,212,170,0.12);
+    border-color: rgba(0,212,170,0.4);
+    color: var(--accent2);
+  }
+  .cell-slot.occupied {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.1);
+    color: var(--muted);
+  }
+  .cell-slot.vip {
+    background: rgba(245,158,11,0.12);
+    border-color: rgba(245,158,11,0.4);
+    color: var(--slot-vip);
+  }
+  .cell-slot.ev {
+    background: rgba(108,99,255,0.12);
+    border-color: rgba(108,99,255,0.4);
+    color: var(--accent);
+  }
+  .cell-slot.handicap {
+    background: rgba(59,130,246,0.12);
+    border-color: rgba(59,130,246,0.4);
+    color: var(--slot-handicap);
+  }
+  .cell-slot.recommended {
+    background: rgba(0,212,170,0.25) !important;
+    border-color: var(--accent2) !important;
+    box-shadow: 0 0 0 2px var(--accent2), 0 0 20px rgba(0,212,170,0.4);
+    animation: slotPulse 1.5s infinite;
+    z-index: 2;
+  }
+  @keyframes slotPulse {
+    0%,100%{ box-shadow: 0 0 0 2px var(--accent2), 0 0 20px rgba(0,212,170,0.4); }
+    50%{ box-shadow: 0 0 0 4px var(--accent2), 0 0 36px rgba(0,212,170,0.6); }
+  }
+  .cell-gate {
+    background: rgba(34,197,94,0.18);
+    border: 1.5px solid rgba(34,197,94,0.5);
+    color: #22c55e;
+  }
+  .cell-lift {
+    background: rgba(245,158,11,0.18);
+    border: 1.5px solid rgba(245,158,11,0.5);
+    color: var(--lift-color);
+  }
+  .cell-wall { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+  .cell-pillar {
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .cell-stairs { background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
+  .cell-path {
+    background: rgba(255,71,87,0.2) !important;
+    border: 1.5px solid rgba(255,71,87,0.6) !important;
+    z-index: 1;
+    animation: pathAnim 0.4s ease forwards;
+  }
+  @keyframes pathAnim {
+    from { opacity:0; transform: scale(0.6); }
+    to   { opacity:1; transform: scale(1); }
+  }
+  .path-dot {
+    width: 8px; height: 8px; background: var(--path-color);
+    border-radius: 50%; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    box-shadow: 0 0 6px var(--path-color);
+  }
+  .cell-entry-gate { box-shadow: 0 0 0 2px #22c55e, 0 0 16px rgba(34,197,94,0.4); }
+
+  /* ── RESULT PANEL ── */
+  #result-panel {
+    display: none;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    margin-top: 1rem;
+  }
+  #result-panel.show { display: block; animation: fadeUp 0.4s ease; }
+  .result-found {
+    display: flex; align-items: flex-start; gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .slot-badge {
+    background: linear-gradient(135deg, var(--accent2), #00b894);
+    color: #0a0b0f; padding: 1rem 1.5rem; border-radius: 10px;
+    text-align: center; min-width: 120px;
+    flex-shrink: 0;
+  }
+  .slot-badge .slot-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem; font-weight: 700;
+  }
+  .slot-badge .slot-lbl { font-size: 0.7rem; font-weight: 600; opacity: 0.8; margin-top: 0.2rem; }
+  .result-info { flex: 1; }
+  .result-info h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .result-info p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+  .result-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .tag {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 0.25rem 0.75rem; border-radius: 50px;
+    font-size: 0.75rem; color: var(--muted);
+  }
+  .tag.accent { background: rgba(108,99,255,0.1); border-color: rgba(108,99,255,0.3); color: var(--accent); }
+  .result-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+  .btn-confirm {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff; padding: 0.7rem 1.5rem; border-radius: 8px;
+    border: none; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-confirm:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(108,99,255,0.3); }
+  .btn-skip {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); padding: 0.7rem 1.5rem; border-radius: 8px;
+    font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .btn-skip:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── EMPTY / FULL STATE ── */
+  .full-state {
+    text-align: center; padding: 3rem 1rem;
+  }
+  .full-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .full-state h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .full-state p { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── CONFIRMATION MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; max-width: 440px; width: 90%;
+    animation: slideUp 0.3s ease;
+  }
+  .modal h3 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .modal-details {
+    background: var(--surface2); border-radius: 8px; padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .modal-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-row span:first-child { color: var(--muted); }
+  .modal-row span:last-child { font-weight: 600; color: var(--text); }
+  .modal-actions { display: flex; gap: 0.75rem; }
+  .modal-actions .btn-confirm { flex: 1; }
+  .modal-actions .btn-skip { flex: 1; }
+  .success-check {
+    width: 60px; height: 60px; background: rgba(0,212,170,0.1);
+    border: 2px solid var(--accent2); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto 1rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 2rem;
+    color: var(--muted); font-size: 0.8rem;
+    border-top: 1px solid var(--border); margin-top: 4rem;
+  }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  .loading-spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 0.4rem;
+  }
+  @keyframes spin { to{ transform: rotate(360deg); } }
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.9rem 1.25rem; border-radius: 10px;
+    font-size: 0.9rem; z-index: 300;
+    animation: fadeUp 0.3s ease;
+    max-width: 320px;
+  }
+  .toast.success { border-left: 4px solid var(--accent2); }
+  .toast.error { border-left: 4px solid var(--danger); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Park<span>IQ</span></div>
+  <div class="nav-links">
+    <a href="#booking-section">Find Parking</a>
+    <a href="/admin" class="btn-admin">Admin Panel →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Live Parking Intelligence</div>
+  <h1>Find your spot.<br><em>In seconds.</em></h1>
+  <p>Real-time slot allocation with intelligent pathfinding. Get guided directly to the nearest available slot from your entry gate.</p>
+  <div class="hero-cta">
+    <a href="#booking-section" class="btn btn-primary">↓ Find Parking</a>
+    <a href="/admin" class="btn btn-outline">Admin Panel</a>
+  </div>
+</section>
+
+<!-- LIVE STATS -->
+<div class="stats-bar" id="stats-bar" style="display:none">
+  <div class="stat-item">
+    <div class="stat-num green" id="stat-available">—</div>
+    <div class="stat-label">Available Slots</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num red" id="stat-occupied">—</div>
+    <div class="stat-label">Occupied</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num purple" id="stat-pct">—%</div>
+    <div class="stat-label">Occupancy</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" id="stat-total" style="color:var(--muted)">—</div>
+    <div class="stat-label">Total Slots</div>
+  </div>
+</div>
+
+<!-- BOOKING SECTION -->
+<section id="booking-section">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem">
+    <div class="panel-title">Reserve Your Slot</div>
+    <div class="panel-sub">Select your preferences and we'll find the closest available spot.</div>
+  </div>
+
+  <div class="booking-grid" style="max-width:1200px;margin:0 auto;padding:0 2rem">
+    <!-- FORM -->
+    <div class="form-card">
+      <h3>Booking Details</h3>
+
+      <div class="form-group">
+        <label>Parking Area</label>
+        <select id="area-select" onchange="onAreaChange()">
+          <option value="">Select parking area…</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Entry Gate</label>
+        <select id="gate-select">
+          <option value="">Select gate first…</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Floor</label>
+        <select id="floor-select">
+          <option value="0">Ground Floor (0)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Slot Preference</label>
+        <select id="slot-type-select">
+          <option value="ANY">Any Available</option>
+          <option value="STANDARD">Standard</option>
+          <option value="COMPACT">Compact</option>
+          <option value="EV">EV Charging</option>
+          <option value="VIP">VIP</option>
+          <option value="HANDICAP">Accessible</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="datetime-local" id="start-time">
+      </div>
+
+      <div class="form-group">
+        <label>Duration</label>
+        <div class="form-row">
+          <select id="dur-hours">
+            <option value="0">0 hrs</option>
+            <option value="1" selected>1 hr</option>
+            <option value="2">2 hrs</option>
+            <option value="3">3 hrs</option>
+            <option value="4">4 hrs</option>
+            <option value="6">6 hrs</option>
+            <option value="8">8 hrs</option>
+            <option value="12">12 hrs</option>
+            <option value="24">24 hrs</option>
+          </select>
+          <select id="dur-mins">
+            <option value="0" selected>0 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Vehicle Number <span style="color:var(--muted)">(optional)</span></label>
+        <input type="text" id="vehicle-number" placeholder="MH12AB1234" maxlength="15">
+      </div>
+
+      <button class="btn-find" id="find-btn" onclick="findSlot()" disabled>
+        Find Nearest Slot →
+      </button>
+    </div>
+
+    <!-- MAP + RESULT -->
+    <div>
+      <div class="map-card">
+        <div class="map-header">
+          <h3 id="map-title">Parking Map</h3>
+          <div class="map-controls">
+            <div id="floor-tabs"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(0,212,170,0.5)"></div>Available</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.15)"></div>Occupied</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(108,99,255,0.4)"></div>EV</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(245,158,11,0.4)"></div>VIP</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(34,197,94,0.4)"></div>Gate</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,71,87,0.4)"></div>Path</div>
+        </div>
+        <div id="map-container">
+          <div id="parking-map-empty" style="padding:4rem;text-align:center;color:var(--muted)">
+            <div style="font-size:3rem;margin-bottom:1rem">🅿️</div>
+            <div>Select a parking area to view the map</div>
+          </div>
+          <div id="parking-map"></div>
+        </div>
+      </div>
+
+      <!-- RESULT PANEL -->
+      <div id="result-panel">
+        <div id="result-content"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  © 2024 ParkIQ — Intelligent Parking Systems
+</footer>
+
+<script>
+const API = '/api';
+let currentArea = null;
+let currentMapData = null;
+let selectedFloor = 0;
+let foundSlot = null;
+let foundPath = null;
+let foundGate = null;
+let statsInterval = null;
+
+// Init
+(async () => {
+  setDefaultTime();
+  await loadAreas();
+})();
+
+function setDefaultTime() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + 5);
+  document.getElementById('start-time').value = now.toISOString().slice(0,16);
+}
+
+async function loadAreas() {
+  try {
+    const res = await fetch(`${API}/public/areas`);
+    const areas = await res.json();
+    const sel = document.getElementById('area-select');
+    areas.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.id; opt.textContent = a.name;
+      sel.appendChild(opt);
+    });
+    if (areas.length === 1) {
+      sel.value = areas[0].id;
+      await onAreaChange();
+    }
+  } catch(e) { console.error('Failed to load areas', e); }
+}
+
+async function onAreaChange() {
+  const areaId = document.getElementById('area-select').value;
+  if (!areaId) return;
+
+  try {
+    const res = await fetch(`${API}/public/areas/${areaId}/map`);
+    currentMapData = await res.json();
+    currentArea = currentMapData;
+
+    // Populate gates
+    const gateSel = document.getElementById('gate-select');
+    gateSel.innerHTML = '<option value="">Choose entry gate…</option>';
+    (currentMapData.gates || [])
+      .filter(g => g.gateType !== 'EXIT' && g.active !== false)
+      .forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = `${g.name} (${g.gateType})`;
+        gateSel.appendChild(opt);
+      });
+
+    // Populate floors
+    const floorSel = document.getElementById('floor-select');
+    floorSel.innerHTML = '';
+    for (let f = 0; f < (currentMapData.totalFloors || 1); f++) {
+      const opt = document.createElement('option');
+      opt.value = f;
+      opt.textContent = f === 0 ? 'Ground Floor (G)' : `Floor ${f}`;
+      floorSel.appendChild(opt);
+    }
+
+    document.getElementById('find-btn').disabled = false;
+    document.getElementById('map-title').textContent = currentMapData.name;
+
+    selectedFloor = 0;
+    renderMap();
+    loadStats(areaId);
+
+    if (statsInterval) clearInterval(statsInterval);
+    statsInterval = setInterval(() => loadStats(areaId), 30000);
+  } catch(e) { console.error(e); }
+}
+
+async function loadStats(areaId) {
+  try {
+    const r = await fetch(`${API}/public/areas/${areaId}/stats`);
+    const s = await r.json();
+    document.getElementById('stat-available').textContent = s.available;
+    document.getElementById('stat-occupied').textContent = s.occupied;
+    document.getElementById('stat-pct').textContent = s.occupancyPercent + '%';
+    document.getElementById('stat-total').textContent = s.totalSlots;
+    document.getElementById('stats-bar').style.display = 'flex';
+  } catch(e){}
+}
+
+function renderMap(pathCells = [], recommendedSlot = null, entryGateId = null) {
+  if (!currentMapData) return;
+  const floor = parseInt(document.getElementById('floor-select').value || 0);
+  const area = currentMapData;
+
+  const mapEl = document.getElementById('parking-map');
+  const emptyEl = document.getElementById('parking-map-empty');
+  emptyEl.style.display = 'none';
+  mapEl.innerHTML = '';
+  mapEl.style.gridTemplateColumns = `repeat(${area.gridCols}, 40px)`;
+  mapEl.style.gridTemplateRows = `repeat(${area.gridRows}, 40px)`;
+
+  // Build lookup maps
+  const slotMap = {};
+  (area.slots || []).filter(s => s.floor === floor).forEach(s => {
+    slotMap[`${s.gridRow},${s.gridCol}`] = s;
+  });
+  const gateMap = {};
+  (area.gates || []).filter(g => g.floor === floor).forEach(g => {
+    gateMap[`${g.gridRow},${g.gridCol}`] = g;
+  });
+  const liftMap = {};
+  (area.lifts || []).filter(l => {
+    const floors = l.servesFloors.split(',').map(Number);
+    return floors.includes(floor);
+  }).forEach(l => {
+    liftMap[`${l.gridRow},${l.gridCol}`] = l;
+  });
+  const obstMap = {};
+  (area.obstacles || []).filter(o => o.floor === floor).forEach(o => {
+    obstMap[`${o.gridRow},${o.gridCol}`] = o;
+  });
+  const pathSet = new Set(pathCells.map(p => `${p[0]},${p[1]}`));
+
+  for (let r = 0; r < area.gridRows; r++) {
+    for (let c = 0; c < area.gridCols; c++) {
+      const key = `${r},${c}`;
+      const cell = document.createElement('div');
+      cell.className = 'map-cell';
+      cell.dataset.row = r; cell.dataset.col = c;
+
+      if (gateMap[key]) {
+        const g = gateMap[key];
+        cell.classList.add('cell-gate');
+        if (entryGateId && g.id == entryGateId) cell.classList.add('cell-entry-gate');
+        cell.title = `Gate: ${g.name}`;
+        cell.innerHTML = `<span>🚪</span>`;
+        const lbl = document.createElement('div');
+        lbl.style.cssText = 'font-size:0.5rem;position:absolute;bottom:2px;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px';
+        lbl.textContent = g.name;
+        cell.appendChild(lbl);
+      } else if (liftMap[key]) {
+        const l = liftMap[key];
+        cell.classList.add('cell-lift');
+        cell.title = `Lift: ${l.name}`;
+        cell.innerHTML = `<span>🛗</span>`;
+      } else if (obstMap[key]) {
+        const o = obstMap[key];
+        const typeClass = {
+          WALL:'cell-wall', PILLAR:'cell-pillar', STAIRS:'cell-stairs',
+          WALKWAY:'cell-road', EXIT_SIGN:'cell-road', RESTROOM:'cell-road', CASHIER:'cell-road'
+        }[o.obstacleType] || 'cell-wall';
+        cell.classList.add(typeClass);
+        const icons = {WALL:'', PILLAR:'●',STAIRS:'⇕',WALKWAY:'',EXIT_SIGN:'EXIT',RESTROOM:'🚻',CASHIER:'💳'};
+        if (icons[o.obstacleType]) cell.textContent = icons[o.obstacleType];
+        cell.title = o.label || o.obstacleType;
+      } else if (slotMap[key]) {
+        const s = slotMap[key];
+        cell.classList.add('cell-slot');
+        const isOccupied = s.status !== 'AVAILABLE';
+        if (isOccupied) {
+          cell.classList.add('occupied');
+        } else {
+          cell.classList.add(s.slotType.toLowerCase());
+          if (!['STANDARD','COMPACT'].includes(s.slotType)) {
+            // already got class
+          } else {
+            cell.classList.add('available');
+          }
+        }
+        if (recommendedSlot && s.id === recommendedSlot.id) {
+          cell.classList.add('recommended');
+        }
+        cell.textContent = s.slotNumber;
+        cell.title = `Slot ${s.slotNumber} — ${s.slotType} — ${s.status}`;
+      } else {
+        // road/aisle cell
+        if (pathSet.has(key)) {
+          cell.classList.add('cell-road');
+        } else {
+          cell.classList.add('cell-road');
+        }
+      }
+
+      // Draw path on top (non-slot, non-gate cells)
+      if (pathSet.has(key) && !slotMap[key] && !gateMap[key]) {
+        cell.classList.add('cell-path');
+        const dot = document.createElement('div');
+        dot.className = 'path-dot';
+        cell.appendChild(dot);
+      }
+
+      mapEl.appendChild(cell);
+    }
+  }
+
+  // Animate path dots with delay
+  if (pathCells.length > 0) {
+    const pathDots = mapEl.querySelectorAll('.cell-path');
+    pathDots.forEach((el, i) => {
+      el.style.animationDelay = `${i * 40}ms`;
+    });
+  }
+}
+
+async function findSlot() {
+  const areaId = document.getElementById('area-select').value;
+  const gateId = document.getElementById('gate-select').value;
+  const floor  = parseInt(document.getElementById('floor-select').value || 0);
+  const slotType = document.getElementById('slot-type-select').value;
+  const startTime = document.getElementById('start-time').value;
+  const durH = parseInt(document.getElementById('dur-hours').value || 0);
+  const durM = parseInt(document.getElementById('dur-mins').value || 0);
+  const vehicle = document.getElementById('vehicle-number').value;
+  const duration = durH * 60 + durM;
+
+  if (!areaId) return showToast('Please select a parking area', 'error');
+  if (!gateId) return showToast('Please select an entry gate', 'error');
+  if (!startTime) return showToast('Please set a start time', 'error');
+  if (duration < 15) return showToast('Minimum booking duration is 15 minutes', 'error');
+
+  const btn = document.getElementById('find-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>Searching…';
+
+  try {
+    const res = await fetch(`${API}/public/find-slot`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        parkingAreaId: parseInt(areaId),
+        entryGateId: parseInt(gateId),
+        floor, slotType, durationMinutes: duration,
+        vehicleNumber: vehicle,
+        startTime: startTime + ':00'
+      })
+    });
+    const data = await res.json();
+
+    if (data.found) {
+      foundSlot = data.recommendedSlot;
+      foundPath = data.path;
+      foundGate = data.entryGate;
+      renderMap(data.path, data.recommendedSlot, parseInt(gateId));
+      showResult(data, vehicle, duration, startTime);
+    } else {
+      foundSlot = null; foundPath = null;
+      renderMap([], null, parseInt(gateId));
+      showFullState(data.message);
+    }
+  } catch(e) {
+    showToast('Failed to reach server. Is the backend running?', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Find Nearest Slot →';
+  }
+}
+
+function showResult(data, vehicle, duration, startTime) {
+  const panel = document.getElementById('result-panel');
+  const content = document.getElementById('result-content');
+  const s = data.recommendedSlot;
+  const hrs = Math.floor(duration / 60);
+  const mins = duration % 60;
+  const durStr = [hrs && `${hrs}h`, mins && `${mins}m`].filter(Boolean).join(' ');
+
+  content.innerHTML = `
+    <div class="result-found">
+      <div class="slot-badge">
+        <div class="slot-num">${s.slotNumber}</div>
+        <div class="slot-lbl">YOUR SLOT</div>
+      </div>
+      <div class="result-info">
+        <h4>${data.message}</h4>
+        <p>Path highlighted on the map in red. Follow the route from your entry gate.</p>
+        <div class="result-tags">
+          <span class="tag accent">${s.slotType}</span>
+          <span class="tag">⏱ ${durStr}</span>
+          <span class="tag">📍 ${data.path.length - 1} steps</span>
+          ${vehicle ? `<span class="tag">🚗 ${vehicle}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-confirm" onclick="openConfirmModal(${JSON.stringify({vehicle,duration,startTime}).replace(/"/g,'&quot;')})">
+        ✓ Confirm &amp; Book This Slot
+      </button>
+      <button class="btn-skip" onclick="findSlot()">
+        ↺ Find Another Slot
+      </button>
+    </div>
+  `;
+  panel.classList.add('show');
+
+  // Scroll map into view
+  setTimeout(() => {
+    document.getElementById('booking-section').scrollIntoView({behavior:'smooth'});
+  }, 100);
+}
+
+function showFullState(msg) {
+  const panel = document.getElementById('result-panel');
+  const content = document.getElementById('result-content');
+  content.innerHTML = `
+    <div class="full-state">
+      <div class="full-icon">🈵</div>
+      <h3>No Slots Available</h3>
+      <p>${msg}</p>
+      <div style="margin-top:1.5rem;display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn-confirm" onclick="findSlot()" style="padding:0.7rem 1.5rem">↺ Try Again</button>
+        <button class="btn-skip" onclick="closeResult()">✕ Dismiss</button>
+      </div>
+    </div>`;
+  panel.classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('result-panel').classList.remove('show');
+}
+
+function openConfirmModal({ vehicle, duration, startTime }) {
+  if (!foundSlot) return;
+  const s = foundSlot;
+  const start = new Date(startTime);
+  const end = new Date(start.getTime() + duration * 60000);
+  const fmt = d => d.toLocaleString('en-IN', {dateStyle:'short',timeStyle:'short'});
+  const hrs = Math.floor(duration/60), mins = duration%60;
+  const durStr = [hrs && `${hrs} hr`, mins && `${mins} min`].filter(Boolean).join(' ');
+
+  document.getElementById('modal-body').innerHTML = `
+    <h3>Confirm Booking</h3>
+    <p>Review your parking details before confirming.</p>
+    <div class="modal-details">
+      <div class="modal-row"><span>Slot</span><span>${s.slotNumber}</span></div>
+      <div class="modal-row"><span>Type</span><span>${s.slotType}</span></div>
+      <div class="modal-row"><span>Check-in</span><span>${fmt(start)}</span></div>
+      <div class="modal-row"><span>Check-out</span><span>${fmt(end)}</span></div>
+      <div class="modal-row"><span>Duration</span><span>${durStr}</span></div>
+      ${vehicle ? `<div class="modal-row"><span>Vehicle</span><span>${vehicle}</span></div>` : ''}
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" onclick="confirmBooking('${vehicle}',${duration},'${startTime}')">Confirm Booking</button>
+      <button class="btn-skip" onclick="closeModal()">Cancel</button>
+    </div>`;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').classList.remove('show');
+}
+
+async function confirmBooking(vehicle, duration, startTime) {
+  if (!foundSlot) return;
+  const areaId = document.getElementById('area-select').value;
+  const gateId = document.getElementById('gate-select').value;
+
+  try {
+    const res = await fetch(`${API}/public/confirm-booking`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        slotId: foundSlot.id,
+        parkingAreaId: parseInt(areaId),
+        entryGateId: parseInt(gateId),
+        vehicleNumber: vehicle,
+        durationMinutes: duration,
+        startTime: startTime + ':00'
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      showToast(err.error || 'Booking failed', 'error');
+      closeModal();
+      return;
+    }
+
+    const booking = await res.json();
+
+    document.getElementById('modal-body').innerHTML = `
+      <div style="text-align:center">
+        <div class="success-check">✓</div>
+        <h3>Booking Confirmed!</h3>
+        <p style="margin-bottom:1rem">You're all set. Your slot is reserved.</p>
+        <div class="modal-details">
+          <div class="modal-row"><span>Booking ID</span><span>#${booking.id}</span></div>
+          <div class="modal-row"><span>Slot</span><span>${booking.slotNumber || foundSlot.slotNumber}</span></div>
+          <div class="modal-row"><span>Status</span><span style="color:var(--accent2)">ACTIVE ●</span></div>
+        </div>
+        <button class="btn-confirm" onclick="closeModal();closeResult();onAreaChange()" style="width:100%;margin-top:1rem">
+          Done
+        </button>
+      </div>`;
+
+    // Update stats
+    loadStats(areaId);
+    showToast(`Slot ${foundSlot.slotNumber} booked successfully!`, 'success');
+  } catch(e) {
+    showToast('Booking failed. Please try again.', 'error');
+    closeModal();
+  }
+}
+
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// Close modal on backdrop click
+document.getElementById('confirm-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
